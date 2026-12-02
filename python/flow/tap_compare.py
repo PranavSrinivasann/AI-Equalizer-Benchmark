@@ -45,11 +45,8 @@ MAX_TAPS = 48                     # all designs are scored at the same positions
 TRAIN_SEED, TEST_SEED = 11, 22
 
 
-def make_stream(pulses, thermal_var, gain, n_symbols, seed, history):
-    """One received stream: sent symbols s and quantized sample codes xi.
-
-    xi[n] is the code of the sample whose newest symbol is s[n + L - 1].
-    """
+def raw_stream(pulses, thermal_var, gain, n_symbols, seed, history):
+    """Sent symbols s and the unquantized samples x = r * gain (before the ADC rounding)."""
     rng = np.random.default_rng(seed)
     hv = pulses["victim"]
     aggressors = [h for _, h in pulses["aggressors"]]
@@ -59,10 +56,24 @@ def make_stream(pulses, thermal_var, gain, n_symbols, seed, history):
     for ha in aggressors:
         r += np.convolve(rng.choice(PAM4_LEVELS, size=m).astype(float), ha, "valid")
     r += rng.normal(0.0, np.sqrt(thermal_var), len(r))
-    sc = np.round(r * gain * 2 ** (BITS - 4))
-    lim = 2 ** (BITS - 1)
-    clipped = int(np.count_nonzero((sc > lim - 1) | (sc < -lim)))
-    return s, np.clip(sc, -lim, lim - 1).astype(np.int64), clipped
+    return s, r * gain
+
+
+def quantize_codes(x, bits=BITS):
+    """ADC codes (Q3.(bits-4)) of the samples x, and the number clipped."""
+    sc = np.round(x * 2 ** (bits - 4))
+    lim = 2 ** (bits - 1)
+    return np.clip(sc, -lim, lim - 1).astype(np.int64), int(np.count_nonzero((sc > lim - 1) | (sc < -lim)))
+
+
+def make_stream(pulses, thermal_var, gain, n_symbols, seed, history):
+    """One received stream: sent symbols s and quantized sample codes xi.
+
+    xi[n] is the code of the sample whose newest symbol is s[n + L - 1].
+    """
+    s, x = raw_stream(pulses, thermal_var, gain, n_symbols, seed, history)
+    xi, clipped = quantize_codes(x)
+    return s, xi, clipped
 
 
 def train_all(xi, s, L, tap_counts):
