@@ -41,6 +41,13 @@ margin-guided per-tap bit-width method recover some of that cost?
 All designs: 3 place-and-route seeds ran, RTL check PASS, 1 sample/cycle, 1 cycle latency.
 Fmax across seeds is in `results/phase9/margin48_validated.csv`.
 
+## BER versus logic cells (the plot Chen asked for, at 48 taps)
+`results/phase9/ber_vs_cells_loss40_t48.png` (script `python/flow/plot_ber_vs_cells_48.py`) shows the
+hand-CSD baseline, an 11-design uniform bit-width sweep (W 9 to 12, one common f, offset re-centred;
+`uniform_sweep_validated.csv` + the two ablation rows) and the 8 validated margin-guided designs, all
+on the same 100,000,200-bit held-out stream with real place-and-route. Margin-guided designs are below
+the uniform sweep at every BER. Uniform sweep points: 2,382 to 5,158 cells, Fmax 13.7 to 16.8 MHz.
+
 ## Reading
 - The smallest margin-guided design that meets BER <= 2e-4 uses 2,612 cells, 49% fewer than the
   baseline's 5,156, with Fmax 15.7 vs 13.9 MHz (+13%). It fits the UP5K with half the device free.
@@ -60,6 +67,12 @@ Fmax across seeds is in `results/phase9/margin48_validated.csv`.
 - The BER limit is met but the symbol-error limit (2e-4, binding for the baseline too) is not, by any
   design: the 48-tap baseline already has DER 2.54e-4. Margin guidance does not fix that; a longer
   or better filter would be needed first.
+
+## Context from the review Chen cited
+Jang et al., IEEE OJ-SSCS 2024 (doi 10.1109/OJSSCS.2024.3506692): receiver FFEs have up to 40 to 50 taps
+(Sec. II.A), so 48 taps is in the usual range; FFE cost is multipliers growing with taps (Sec. II.C, Fig. 11);
+7-bit ADCs at 112 Gb/s and 6-bit at 224 Gb/s (Sec. II.A), narrower than our 12-bit samples; no FFE
+coefficient word-length study is given. Read from the open-access PDF text only.
 
 ## Caveats
 - One channel (our own 40 dB build), one filter, one margin stream, one held-out stream. Counts are

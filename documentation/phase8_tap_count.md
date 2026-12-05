@@ -37,6 +37,9 @@ quantization is not the limit here; the number of taps is.
   show up as a lower Fmax (longer ns per cycle) rather than more cycles. A pipelined version would trade the
   other way (higher Fmax, more cycles); not built.
 
+- Do extra taps pay off? 5 to 48 taps: BER about 650 times lower for 8.4 times the cells and 0.61 times the
+  Fmax. 32 to 48 taps: BER halves for 1.4 times the cells and 5% lower Fmax, and it crosses the BER limit.
+
 ## Caveats
 - One channel, one training seed, one held-out stream; no confidence intervals beyond the error counts.
 - The channel is our own simplified package model, not an official 802.3dj reference.
