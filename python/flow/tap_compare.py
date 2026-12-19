@@ -41,7 +41,8 @@ from ffe_gen import hand_csd_rtl  # noqa: E402
 BITS, FRAC = 12, 10               # P12: Q3.8 samples, Q1.10 coefficients
 OUT = ROOT / "results" / "phase8"
 CHUNK = 1_000_000
-MAX_TAPS = 48                     # all designs are scored at the same positions
+MAX_TAPS = 48                     # all designs are scored at the same positions (set from --taps in main)
+STREAM_PAD = 48                   # stream history; fixed so the random streams do not depend on MAX_TAPS
 TRAIN_SEED, TEST_SEED = 11, 22
 
 
@@ -110,7 +111,7 @@ def train_all(xi, s, L, tap_counts):
 
 def evaluate(designs, pulses, thermal_var, gain, n_symbols, seed, L):
     """Run the held-out stream in chunks; return error counts per design."""
-    history = L + MAX_TAPS
+    history = L + STREAM_PAD
     names = list(designs)
     acc = {k: {"fixed": [0, 0], "float": [0, 0]} for k in names}
     positions, clipped, done = 0, 0, 0
@@ -158,8 +159,13 @@ def main():
     ap.add_argument("--hw", action="store_true", help="also run RTL check and place-and-route")
     ap.add_argument("--pnr-seeds", type=int, default=3)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--out", default="")
     args = ap.parse_args()
+    global MAX_TAPS, OUT
+    if args.out:
+        OUT = ROOT / args.out
     taps = [int(t) for t in args.taps.split(",")]
+    MAX_TAPS = max(48, max(taps))
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -168,7 +174,7 @@ def main():
     ref5 = hardware_design(pulses, th, 5)       # existing analytic-MMSE 5-tap design
     gain = ref5["input_gain"]                    # the same input gain for every filter
 
-    s_tr, xi_tr, clip_tr = make_stream(pulses, th, gain, args.train_symbols, TRAIN_SEED, L + MAX_TAPS)
+    s_tr, xi_tr, clip_tr = make_stream(pulses, th, gain, args.train_symbols, TRAIN_SEED, L + STREAM_PAD)
     designs = train_all(xi_tr, s_tr, L, taps)
     ref = {"taps": 5, "delay": ref5["delay"], "output_gain": ref5["output_gain"], "float": ref5["float"],
            "q": quantize(ref5["float"], FRAC, FRAC + 2)}
@@ -221,7 +227,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=sorted(set(cols), key=cols.index), extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
-    print(f"done in {rec['runtime_s']} s -> results/phase8/{stem}.json")
+    print(f"done in {rec['runtime_s']} s -> {OUT}/{stem}.json")
 
 
 if __name__ == "__main__":

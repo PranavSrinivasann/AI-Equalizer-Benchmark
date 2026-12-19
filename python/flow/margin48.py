@@ -49,7 +49,7 @@ def setup():
     pulses, th, front = sweep.load_front_end("loss40")
     L = len(pulses["victim"])
     gain = tc.hardware_design(pulses, th, 5)["input_gain"]
-    s, xi, _ = tc.make_stream(pulses, th, gain, 2_000_000, tc.TRAIN_SEED, L + tc.MAX_TAPS)
+    s, xi, _ = tc.make_stream(pulses, th, gain, 2_000_000, tc.TRAIN_SEED, L + tc.STREAM_PAD)
     d = tc.train_all(xi, s, L, [T])[T]
     base = json.loads(BASE.read_text())["rows"]
     ref = [r for r in base if r["taps"] == T][0]
@@ -67,7 +67,7 @@ def float_ber(ctx, symbols=10_000_000):
     seed = CAL_SEED
     while done < symbols:
         n = min(tc.CHUNK, symbols - done)
-        s, x = tc.raw_stream(ctx["pulses"], ctx["th"], ctx["gain"], n, seed, L + tc.MAX_TAPS)
+        s, x = tc.raw_stream(ctx["pulses"], ctx["th"], ctx["gain"], n, seed, L + tc.STREAM_PAD)
         seed += 1000
         j = np.arange(tc.MAX_TAPS - 1, len(x))
         y = np.convolve(x, d["float"])[: len(x)]
@@ -84,7 +84,7 @@ class Search:
     def __init__(self, ctx, W, n_pos=500_000):
         self.W, self.d = W, ctx["d"]
         L = ctx["L"]
-        s, x = tc.raw_stream(ctx["pulses"], ctx["th"], ctx["gain"], n_pos, MARGIN_SEED, L + tc.MAX_TAPS)
+        s, x = tc.raw_stream(ctx["pulses"], ctx["th"], ctx["gain"], n_pos, MARGIN_SEED, L + tc.STREAM_PAD)
         self.codes, _ = tc.quantize_codes(x, W)
         self.c = [float(v) for v in ctx["d"]["float"]]
         self.og = ctx["d"]["output_gain"]
@@ -234,7 +234,7 @@ def count_errors(ctx, designs, symbols, seed):
     cache = {}
     while done < symbols:
         n = min(tc.CHUNK, symbols - done)
-        s, x = tc.raw_stream(ctx["pulses"], ctx["th"], ctx["gain"], n, cs, L + tc.MAX_TAPS)
+        s, x = tc.raw_stream(ctx["pulses"], ctx["th"], ctx["gain"], n, cs, L + tc.STREAM_PAD)
         cs += 1000
         j = np.arange(tc.MAX_TAPS - 1, len(x))
         sent = s[j + L - 1 - d0["delay"]]
