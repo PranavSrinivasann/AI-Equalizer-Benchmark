@@ -33,8 +33,8 @@ Plot: `results/phase11/ablation_ber_vs_cells.png`. All points: `results/phase11/
 ## What the ablation says
 
 - The decision margin matters only when it drives both decisions together. Coefficient widths alone beat uniform by a small amount (4%); sample trimming alone does worse than uniform widths, because the uniform design also shrinks the coefficients.
-- A tap-magnitude rule does not beat uniform. The best magnitude-rule design (3,152 cells) is within 3% of the best uniform design (3,050). Tap size by itself is a poor guide to how much precision a tap needs; the margin search finds that late taps tolerate far more trimming than their magnitudes suggest, and that some small early taps do not.
-- Combining the two decisions saves more than the sum of the parts alone would suggest (14% against 4% for coefficients and a negative result for trimming alone). Trimming only pays off once coefficient bits have been removed too: with Q1.10 coefficients the multipliers' cost is dominated by coefficient digits.
+- A tap-magnitude rule does not beat uniform. The best magnitude-rule design (3,152 cells) is within 3% of the best uniform design (3,050). In this test, tap size by itself was not a useful guide to how much precision a tap needs; I did not analyse why.
+- Combining the two decisions saves much more (14%) than either alone (4% for coefficients, none for trimming). A likely reason is that with full Q1.10 coefficients most of the cost is in the coefficient digits, so trimming samples first saves little; I did not test this directly.
 - Fmax stays 15 to 16 MHz for every variant near the BER limit, so the saving is in cells, not speed.
 
 ## Caveats
