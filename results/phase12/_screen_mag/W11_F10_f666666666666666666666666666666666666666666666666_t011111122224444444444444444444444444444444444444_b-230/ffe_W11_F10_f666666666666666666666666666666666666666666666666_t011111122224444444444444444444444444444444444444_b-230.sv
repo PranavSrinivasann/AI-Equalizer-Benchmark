@@ -1,0 +1,320 @@
+// margin-guided FFE: W=11, F=10, coefficient bits f=[6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6], dropped sample LSBs t=[0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+// Coefficients (at F) [64, -240, 544, -1072, 1536, -816, 368, -80, -48, 64, -48, 0, 32, -64, 48, -32, 0, 0, -16, 16, -16, 0, 0, -16, 16, -16, 16, 0, 0, 0, -16, 16, -16, 0, 0, 0, 0, 0, -16, 32, -48, 64, -32, -128, 160, -144, 96, -32], accumulator offset -230.
+module ffe_pam4 (
+    input  logic               clk,
+    input  logic               rst_n,
+    input  logic signed [10:0] x_in,
+    output logic signed [10:0] y_out
+);
+
+    logic signed [9:0] x1;
+    logic signed [9:0] x2;
+    logic signed [9:0] x3;
+    logic signed [9:0] x4;
+    logic signed [9:0] x5;
+    logic signed [9:0] x6;
+    logic signed [8:0] x7;
+    logic signed [8:0] x8;
+    logic signed [8:0] x9;
+    logic signed [8:0] x10;
+    logic signed [6:0] x11;
+    logic signed [6:0] x12;
+    logic signed [6:0] x13;
+    logic signed [6:0] x14;
+    logic signed [6:0] x15;
+    logic signed [6:0] x16;
+    logic signed [6:0] x17;
+    logic signed [6:0] x18;
+    logic signed [6:0] x19;
+    logic signed [6:0] x20;
+    logic signed [6:0] x21;
+    logic signed [6:0] x22;
+    logic signed [6:0] x23;
+    logic signed [6:0] x24;
+    logic signed [6:0] x25;
+    logic signed [6:0] x26;
+    logic signed [6:0] x27;
+    logic signed [6:0] x28;
+    logic signed [6:0] x29;
+    logic signed [6:0] x30;
+    logic signed [6:0] x31;
+    logic signed [6:0] x32;
+    logic signed [6:0] x33;
+    logic signed [6:0] x34;
+    logic signed [6:0] x35;
+    logic signed [6:0] x36;
+    logic signed [6:0] x37;
+    logic signed [6:0] x38;
+    logic signed [6:0] x39;
+    logic signed [6:0] x40;
+    logic signed [6:0] x41;
+    logic signed [6:0] x42;
+    logic signed [6:0] x43;
+    logic signed [6:0] x44;
+    logic signed [6:0] x45;
+    logic signed [6:0] x46;
+    logic signed [6:0] x47;
+    logic signed [23:0] xe0; assign xe0 = x_in;
+    logic signed [23:0] xe1; assign xe1 = x1 <<< 1;
+    logic signed [23:0] xe2; assign xe2 = x2 <<< 1;
+    logic signed [23:0] xe3; assign xe3 = x3 <<< 1;
+    logic signed [23:0] xe4; assign xe4 = x4 <<< 1;
+    logic signed [23:0] xe5; assign xe5 = x5 <<< 1;
+    logic signed [23:0] xe6; assign xe6 = x6 <<< 1;
+    logic signed [23:0] xe7; assign xe7 = x7 <<< 2;
+    logic signed [23:0] xe8; assign xe8 = x8 <<< 2;
+    logic signed [23:0] xe9; assign xe9 = x9 <<< 2;
+    logic signed [23:0] xe10; assign xe10 = x10 <<< 2;
+    logic signed [23:0] xe11; assign xe11 = x11 <<< 4;
+    logic signed [23:0] xe12; assign xe12 = x12 <<< 4;
+    logic signed [23:0] xe13; assign xe13 = x13 <<< 4;
+    logic signed [23:0] xe14; assign xe14 = x14 <<< 4;
+    logic signed [23:0] xe15; assign xe15 = x15 <<< 4;
+    logic signed [23:0] xe16; assign xe16 = x16 <<< 4;
+    logic signed [23:0] xe17; assign xe17 = x17 <<< 4;
+    logic signed [23:0] xe18; assign xe18 = x18 <<< 4;
+    logic signed [23:0] xe19; assign xe19 = x19 <<< 4;
+    logic signed [23:0] xe20; assign xe20 = x20 <<< 4;
+    logic signed [23:0] xe21; assign xe21 = x21 <<< 4;
+    logic signed [23:0] xe22; assign xe22 = x22 <<< 4;
+    logic signed [23:0] xe23; assign xe23 = x23 <<< 4;
+    logic signed [23:0] xe24; assign xe24 = x24 <<< 4;
+    logic signed [23:0] xe25; assign xe25 = x25 <<< 4;
+    logic signed [23:0] xe26; assign xe26 = x26 <<< 4;
+    logic signed [23:0] xe27; assign xe27 = x27 <<< 4;
+    logic signed [23:0] xe28; assign xe28 = x28 <<< 4;
+    logic signed [23:0] xe29; assign xe29 = x29 <<< 4;
+    logic signed [23:0] xe30; assign xe30 = x30 <<< 4;
+    logic signed [23:0] xe31; assign xe31 = x31 <<< 4;
+    logic signed [23:0] xe32; assign xe32 = x32 <<< 4;
+    logic signed [23:0] xe33; assign xe33 = x33 <<< 4;
+    logic signed [23:0] xe34; assign xe34 = x34 <<< 4;
+    logic signed [23:0] xe35; assign xe35 = x35 <<< 4;
+    logic signed [23:0] xe36; assign xe36 = x36 <<< 4;
+    logic signed [23:0] xe37; assign xe37 = x37 <<< 4;
+    logic signed [23:0] xe38; assign xe38 = x38 <<< 4;
+    logic signed [23:0] xe39; assign xe39 = x39 <<< 4;
+    logic signed [23:0] xe40; assign xe40 = x40 <<< 4;
+    logic signed [23:0] xe41; assign xe41 = x41 <<< 4;
+    logic signed [23:0] xe42; assign xe42 = x42 <<< 4;
+    logic signed [23:0] xe43; assign xe43 = x43 <<< 4;
+    logic signed [23:0] xe44; assign xe44 = x44 <<< 4;
+    logic signed [23:0] xe45; assign xe45 = x45 <<< 4;
+    logic signed [23:0] xe46; assign xe46 = x46 <<< 4;
+    logic signed [23:0] xe47; assign xe47 = x47 <<< 4;
+    logic signed [23:0] tt0, tt1, tt2, tt3, tt4, tt5, tt6, tt7, tt8, tt9, tt10, tt11, tt12, tt13, tt14, tt15, tt16, tt17, tt18, tt19, tt20, tt21, tt22, tt23, tt24, tt25, tt26, tt27, tt28, tt29, tt30, tt31, tt32, tt33, tt34, tt35, tt36, tt37, tt38, tt39, tt40, tt41, tt42, tt43, tt44, tt45, tt46, tt47;
+
+    // tap 0: 64 (f=6, drop 0 LSBs)
+    assign tt0 = (xe0 <<< 6);
+    // tap 1: -240 (f=6, drop 1 LSBs)
+    assign tt1 = - (xe1 <<< 8) + (xe1 <<< 4);
+    // tap 2: 544 (f=6, drop 1 LSBs)
+    assign tt2 = (xe2 <<< 9) + (xe2 <<< 5);
+    // tap 3: -1072 (f=6, drop 1 LSBs)
+    assign tt3 = - (xe3 <<< 10) - (xe3 <<< 6) + (xe3 <<< 4);
+    // tap 4: 1536 (f=6, drop 1 LSBs)
+    assign tt4 = (xe4 <<< 11) - (xe4 <<< 9);
+    // tap 5: -816 (f=6, drop 1 LSBs)
+    assign tt5 = - (xe5 <<< 10) + (xe5 <<< 8) - (xe5 <<< 6) + (xe5 <<< 4);
+    // tap 6: 368 (f=6, drop 1 LSBs)
+    assign tt6 = (xe6 <<< 9) - (xe6 <<< 7) - (xe6 <<< 4);
+    // tap 7: -80 (f=6, drop 2 LSBs)
+    assign tt7 = - (xe7 <<< 6) - (xe7 <<< 4);
+    // tap 8: -48 (f=6, drop 2 LSBs)
+    assign tt8 = - (xe8 <<< 6) + (xe8 <<< 4);
+    // tap 9: 64 (f=6, drop 2 LSBs)
+    assign tt9 = (xe9 <<< 6);
+    // tap 10: -48 (f=6, drop 2 LSBs)
+    assign tt10 = - (xe10 <<< 6) + (xe10 <<< 4);
+    // tap 11: 0
+    assign tt11 = '0;
+    // tap 12: 32 (f=6, drop 4 LSBs)
+    assign tt12 = (xe12 <<< 5);
+    // tap 13: -64 (f=6, drop 4 LSBs)
+    assign tt13 = - (xe13 <<< 6);
+    // tap 14: 48 (f=6, drop 4 LSBs)
+    assign tt14 = (xe14 <<< 6) - (xe14 <<< 4);
+    // tap 15: -32 (f=6, drop 4 LSBs)
+    assign tt15 = - (xe15 <<< 5);
+    // tap 16: 0
+    assign tt16 = '0;
+    // tap 17: 0
+    assign tt17 = '0;
+    // tap 18: -16 (f=6, drop 4 LSBs)
+    assign tt18 = - (xe18 <<< 4);
+    // tap 19: 16 (f=6, drop 4 LSBs)
+    assign tt19 = (xe19 <<< 4);
+    // tap 20: -16 (f=6, drop 4 LSBs)
+    assign tt20 = - (xe20 <<< 4);
+    // tap 21: 0
+    assign tt21 = '0;
+    // tap 22: 0
+    assign tt22 = '0;
+    // tap 23: -16 (f=6, drop 4 LSBs)
+    assign tt23 = - (xe23 <<< 4);
+    // tap 24: 16 (f=6, drop 4 LSBs)
+    assign tt24 = (xe24 <<< 4);
+    // tap 25: -16 (f=6, drop 4 LSBs)
+    assign tt25 = - (xe25 <<< 4);
+    // tap 26: 16 (f=6, drop 4 LSBs)
+    assign tt26 = (xe26 <<< 4);
+    // tap 27: 0
+    assign tt27 = '0;
+    // tap 28: 0
+    assign tt28 = '0;
+    // tap 29: 0
+    assign tt29 = '0;
+    // tap 30: -16 (f=6, drop 4 LSBs)
+    assign tt30 = - (xe30 <<< 4);
+    // tap 31: 16 (f=6, drop 4 LSBs)
+    assign tt31 = (xe31 <<< 4);
+    // tap 32: -16 (f=6, drop 4 LSBs)
+    assign tt32 = - (xe32 <<< 4);
+    // tap 33: 0
+    assign tt33 = '0;
+    // tap 34: 0
+    assign tt34 = '0;
+    // tap 35: 0
+    assign tt35 = '0;
+    // tap 36: 0
+    assign tt36 = '0;
+    // tap 37: 0
+    assign tt37 = '0;
+    // tap 38: -16 (f=6, drop 4 LSBs)
+    assign tt38 = - (xe38 <<< 4);
+    // tap 39: 32 (f=6, drop 4 LSBs)
+    assign tt39 = (xe39 <<< 5);
+    // tap 40: -48 (f=6, drop 4 LSBs)
+    assign tt40 = - (xe40 <<< 6) + (xe40 <<< 4);
+    // tap 41: 64 (f=6, drop 4 LSBs)
+    assign tt41 = (xe41 <<< 6);
+    // tap 42: -32 (f=6, drop 4 LSBs)
+    assign tt42 = - (xe42 <<< 5);
+    // tap 43: -128 (f=6, drop 4 LSBs)
+    assign tt43 = - (xe43 <<< 7);
+    // tap 44: 160 (f=6, drop 4 LSBs)
+    assign tt44 = (xe44 <<< 7) + (xe44 <<< 5);
+    // tap 45: -144 (f=6, drop 4 LSBs)
+    assign tt45 = - (xe45 <<< 7) - (xe45 <<< 4);
+    // tap 46: 96 (f=6, drop 4 LSBs)
+    assign tt46 = (xe46 <<< 7) - (xe46 <<< 5);
+    // tap 47: -32 (f=6, drop 4 LSBs)
+    assign tt47 = - (xe47 <<< 5);
+
+    logic signed [23:0] acc;
+    assign acc = tt0 + tt1 + tt2 + tt3 + tt4 + tt5 + tt6 + tt7 + tt8 + tt9 + tt10 + tt11 + tt12 + tt13 + tt14 + tt15 + tt16 + tt17 + tt18 + tt19 + tt20 + tt21 + tt22 + tt23 + tt24 + tt25 + tt26 + tt27 + tt28 + tt29 + tt30 + tt31 + tt32 + tt33 + tt34 + tt35 + tt36 + tt37 + tt38 + tt39 + tt40 + tt41 + tt42 + tt43 + tt44 + tt45 + tt46 + tt47 - 24'sd230;
+
+    logic signed [13:0] shifted;
+    assign shifted = acc >>> 10;
+    logic signed [10:0] y_next;
+    always_comb begin
+        if (shifted > 14'sd1023)
+            y_next = 11'sd1023;
+        else if (shifted < -14'sd1024)
+            y_next = -11'sd1024;
+        else
+            y_next = shifted[10:0];
+    end
+
+    always_ff @(posedge clk) begin
+        if (!rst_n) begin
+            x1 <= '0;
+            x2 <= '0;
+            x3 <= '0;
+            x4 <= '0;
+            x5 <= '0;
+            x6 <= '0;
+            x7 <= '0;
+            x8 <= '0;
+            x9 <= '0;
+            x10 <= '0;
+            x11 <= '0;
+            x12 <= '0;
+            x13 <= '0;
+            x14 <= '0;
+            x15 <= '0;
+            x16 <= '0;
+            x17 <= '0;
+            x18 <= '0;
+            x19 <= '0;
+            x20 <= '0;
+            x21 <= '0;
+            x22 <= '0;
+            x23 <= '0;
+            x24 <= '0;
+            x25 <= '0;
+            x26 <= '0;
+            x27 <= '0;
+            x28 <= '0;
+            x29 <= '0;
+            x30 <= '0;
+            x31 <= '0;
+            x32 <= '0;
+            x33 <= '0;
+            x34 <= '0;
+            x35 <= '0;
+            x36 <= '0;
+            x37 <= '0;
+            x38 <= '0;
+            x39 <= '0;
+            x40 <= '0;
+            x41 <= '0;
+            x42 <= '0;
+            x43 <= '0;
+            x44 <= '0;
+            x45 <= '0;
+            x46 <= '0;
+            x47 <= '0;
+            y_out <= '0;
+        end else begin
+            x1 <= x_in >>> 1;
+            x2 <= x1;
+            x3 <= x2;
+            x4 <= x3;
+            x5 <= x4;
+            x6 <= x5;
+            x7 <= x6 >>> 1;
+            x8 <= x7;
+            x9 <= x8;
+            x10 <= x9;
+            x11 <= x10 >>> 2;
+            x12 <= x11;
+            x13 <= x12;
+            x14 <= x13;
+            x15 <= x14;
+            x16 <= x15;
+            x17 <= x16;
+            x18 <= x17;
+            x19 <= x18;
+            x20 <= x19;
+            x21 <= x20;
+            x22 <= x21;
+            x23 <= x22;
+            x24 <= x23;
+            x25 <= x24;
+            x26 <= x25;
+            x27 <= x26;
+            x28 <= x27;
+            x29 <= x28;
+            x30 <= x29;
+            x31 <= x30;
+            x32 <= x31;
+            x33 <= x32;
+            x34 <= x33;
+            x35 <= x34;
+            x36 <= x35;
+            x37 <= x36;
+            x38 <= x37;
+            x39 <= x38;
+            x40 <= x39;
+            x41 <= x40;
+            x42 <= x41;
+            x43 <= x42;
+            x44 <= x43;
+            x45 <= x44;
+            x46 <= x45;
+            x47 <= x46;
+            y_out <= y_next;
+        end
+    end
+endmodule

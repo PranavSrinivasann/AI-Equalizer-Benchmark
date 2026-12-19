@@ -38,6 +38,7 @@ from run_flow import sweep  # noqa: E402
 
 OUT = ROOT / "results" / "phase9"
 BASE = ROOT / "results" / "phase8" / "tap_compare_loss40.json"
+LEVEL = "loss40"                      # channel; Phase 12 sets "loss30pkg" (with OUT and BASE) from the command line
 T = 48
 F = 10
 MARGIN_SEED, CAL_SEED, SCREEN_SEED = 777, 888, 33
@@ -46,14 +47,14 @@ BER_LIMIT = 2e-4
 
 def setup():
     """40 dB channel, the Phase 8 training stream and the 48-tap trained design."""
-    pulses, th, front = sweep.load_front_end("loss40")
+    pulses, th, front = sweep.load_front_end(LEVEL)
     L = len(pulses["victim"])
     gain = tc.hardware_design(pulses, th, 5)["input_gain"]
     s, xi, _ = tc.make_stream(pulses, th, gain, 2_000_000, tc.TRAIN_SEED, L + tc.STREAM_PAD)
     d = tc.train_all(xi, s, L, [T])[T]
     base = json.loads(BASE.read_text())["rows"]
     ref = [r for r in base if r["taps"] == T][0]
-    assert [int(v) for v in d["q"]] == ref["coefficients_q1_10"], "48-tap design differs from Phase 8"
+    assert [int(v) for v in d["q"]] == ref["coefficients_q1_10"], "48-tap design differs from the saved tap-count run"
     return {"pulses": pulses, "th": th, "L": L, "gain": gain, "d": d, "base": ref}
 
 
@@ -387,7 +388,13 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["search", "pick", "screen", "validate", "uniform"])
     ap.add_argument("--starts", type=int, nargs="+", default=[12, 10, 9, 8])
     ap.add_argument("labels", nargs="*")
+    ap.add_argument("--channel", default="")
+    ap.add_argument("--out", default="")
     a = ap.parse_args()
+    if a.channel:
+        LEVEL = a.channel
+        BASE = ROOT / a.out / f"tap_compare_{a.channel}.json"
+        OUT = ROOT / a.out
     OUT.mkdir(parents=True, exist_ok=True)
     {"search": lambda: cmd_search(a.starts), "pick": cmd_pick, "screen": cmd_screen,
      "validate": lambda: cmd_validate(a.labels), "uniform": cmd_uniform}[a.cmd]()

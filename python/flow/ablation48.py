@@ -30,6 +30,8 @@ import tap_compare as tc  # noqa: E402
 OUT = ROOT / "results" / "phase11"
 m48.OUT = OUT
 T, F = m48.T, m48.F
+LIMS = (1.9e-4, 1.35e-4)           # screen BER limits used to pick designs for validation (--lims)
+MAG_LO = 1.0e-4
 
 
 class Restricted(m48.Search):
@@ -141,7 +143,7 @@ def cmd_screen():
     for v in ("coef", "trim", "mag"):
         cands = json.loads((OUT / f"ablation_candidates_{v}.json").read_text())
         if v == "mag" and len(cands) > 14:                     # frontier of the sweep: keep the part near the limit
-            cands = [c for c in cands if 1.0e-4 <= c["pred_ber"] <= 3e-4]
+            cands = [c for c in cands if MAG_LO <= c["pred_ber"] <= 3e-4]
             idx = sorted({round(i * (len(cands) - 1) / 13) for i in range(14)})
             cands = [cands[i] for i in idx]
         jobs += [(c, 4_000_000, m48.SCREEN_SEED, 1, f"_screen_{v}") for c in cands]
@@ -158,7 +160,7 @@ def cmd_validate():
     jobs = []
     for v in ("coef", "trim", "mag"):
         rv = [r for r in rows if r["rtl"] == "PASS" and (OUT / f"_screen_{v}" / r["label"]).exists()]
-        for lim in (1.9e-4, 1.35e-4):
+        for lim in LIMS:
             ok = sorted([r for r in rv if float(r["ber"]) <= lim], key=lambda r: int(float(r["logic_cells"])))[:2]
             for r in ok:
                 d = md.from_label(r["label"], None)
@@ -177,6 +179,21 @@ def cmd_validate():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["search", "pick", "magnitude", "screen", "validate"])
+    ap.add_argument("--channel", default="")
+    ap.add_argument("--lims", default="")
+    ap.add_argument("--mag-lo", type=float, default=0)
+    ap.add_argument("--out", default="")
     a = ap.parse_args()
+    if a.channel:
+        m48.LEVEL = a.channel
+        tc.OUT = ROOT / a.out
+        m48.BASE = ROOT / a.out / f"tap_compare_{a.channel}.json"
+    if a.lims:
+        LIMS = tuple(float(v) for v in a.lims.split(","))
+    if a.mag_lo:
+        MAG_LO = a.mag_lo
+    if a.out:
+        OUT = ROOT / a.out
+        m48.OUT = OUT
     OUT.mkdir(parents=True, exist_ok=True)
     {"search": cmd_search, "pick": cmd_pick, "magnitude": cmd_magnitude, "screen": cmd_screen, "validate": cmd_validate}[a.cmd]()

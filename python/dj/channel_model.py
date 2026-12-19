@@ -55,6 +55,11 @@ LEVELS = {
     "loss20": {"label": "baseline ~20 dB", "package": False},
     "loss30": {"label": "main ~30 dB", "package": False},
     "loss40": {"label": "stress ~40 dB", "package": True},
+    # Phase 12: the 30 dB cable channel files with the same package model as loss40 (a different
+    # channel and a different impulse response from loss40). pkg_scale stretches the package lines to 2.15x;
+    # chosen so that a 48-tap FFE lands near the same BER as on loss40 (see documentation/phase12_second_channel.md).
+    "loss30pkg": {"label": "second long-memory channel (30 dB cable files + package)", "package": True,
+                  "data": "loss30", "pkg_scale": 2.15},
 }
 
 # Port pairing of the 4-port files: (side-1 pair), (side-2 pair).
@@ -110,10 +115,10 @@ def _shunt(f, c):
     return m
 
 
-def _package_abcd(f, reverse=False):
-    """Die side first: C_d, line 1, line 2, C_p (reversed for the receiver)."""
+def _package_abcd(f, reverse=False, scale=1.0):
+    """Die side first: C_d, line 1, line 2, C_p (reversed for the receiver); scale stretches the line lengths."""
     parts = [_shunt(f, PACKAGE["C_d"])]
-    parts += [_line(f, mm, zc) for mm, zc in PACKAGE["lines"]]
+    parts += [_line(f, mm * scale, zc) for mm, zc in PACKAGE["lines"]]
     parts += [_shunt(f, PACKAGE["C_p"])]
     if reverse:
         parts = parts[::-1]
@@ -172,7 +177,7 @@ def pulse_from_spectrum(f, h_spectrum):
 
 
 def level_files(level):
-    folder = DATA / level
+    folder = DATA / LEVELS.get(level, {}).get("data", level)
     thru = sorted(folder.glob("*_thru1.s4p"))
     if not thru:
         raise FileNotFoundError(f"no channel files in {folder}; run scripts/fetch_8023dj_channels.sh")
@@ -211,7 +216,8 @@ class Level:
         s11, s12, s21, s22 = self.s_thru
         abcd = _abcd_from_s(s11, s12, s21, s22)
         if self.with_package:
-            abcd = _package_abcd(f) @ abcd @ _package_abcd(f, reverse=True)
+            sc = LEVELS[self.level].get("pkg_scale", 1.0)
+            abcd = _package_abcd(f, scale=sc) @ abcd @ _package_abcd(f, reverse=True, scale=sc)
         return voltage_transfer(f, abcd)
 
     def spectra(self, g_dc_db):
